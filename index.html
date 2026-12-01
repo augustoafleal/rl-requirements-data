@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Standalone, browser-only human annotation tool for comparing software requirements.">
+  <title>Requirements Evaluation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Human annotation</p>
+      <h1>Requirements Evaluation</h1>
+      <p class="lede">
+        Rate two software requirements independently against the supplied repository and issue title.
+        Model identities, training conditions, ARTA scores and previous LLM judgments are hidden.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="setup-view" class="card" aria-labelledby="setup-title">
+      <h2 id="setup-title">Start an annotation session</h2>
+
+      <form id="setup-form" novalidate>
+        <div class="field">
+          <label for="annotator-id">Annotator ID</label>
+          <input id="annotator-id" name="annotator-id" type="text" autocomplete="off"
+                 spellcheck="false" placeholder="e.g. annotator-01" required>
+          <p class="hint">Use a stable identifier. It is written to the exported CSV.</p>
+        </div>
+
+        <div class="field">
+          <label for="pairs-file">Pairs CSV</label>
+          <input id="pairs-file" name="pairs-file" type="file" accept=".csv,text/csv" required>
+          <p class="hint">Select <code>annotation_input.csv</code> supplied by the study coordinator.</p>
+        </div>
+
+        <details class="field resume-field">
+          <summary>Resume from a previously exported CSV (optional)</summary>
+          <div class="resume-body">
+            <label for="resume-file">Exported annotations CSV</label>
+            <input id="resume-file" name="resume-file" type="file" accept=".csv,text/csv">
+            <p class="hint">
+              Ratings in this file are matched to the pairs CSV by <code>pair_id</code>.
+              The pairs CSV is still required.
+            </p>
+          </div>
+        </details>
+
+        <section class="instructions" aria-labelledby="instructions-title">
+          <h3 id="instructions-title">Instructions</h3>
+          <ul>
+            <li>Evaluate each requirement <strong>independently</strong> against only the supplied repository and issue title.</li>
+            <li>Do not compare A with B, and do not consult the issue body, external sources, or other tools.</li>
+            <li>Rate each requirement on the integer 0–4 scale. Higher is better; leave a rating unselected until you are ready to answer.</li>
+            <li>Complete all four ratings for a pair. Unanswered ratings remain blank in exports.</li>
+            <li>Progress is saved in this browser. Export the CSV regularly; nothing is sent to a server.</li>
+          </ul>
+
+          <details class="rating-guide">
+            <summary>Rating guide</summary>
+            <div class="guide-grid">
+              <div>
+                <h4>Functional Fidelity</h4>
+                <p>Match the requested functionality in the issue title.</p>
+                <ol class="anchors">
+                  <li><strong>0</strong> — Contradicts or misses the requested functionality.</li>
+                  <li><strong>1</strong> — Captures only a minor fragment.</li>
+                  <li><strong>2</strong> — Captures the main request with a material gap.</li>
+                  <li><strong>3</strong> — Faithful, with minor imprecision.</li>
+                  <li><strong>4</strong> — Faithfully preserves the central request.</li>
+                </ol>
+              </div>
+              <div>
+                <h4>Lack of Invented Details</h4>
+                <p>Higher is better: penalize unsupported functionality, constraints, entities, parameters or behavior.</p>
+                <ol class="anchors">
+                  <li><strong>0</strong> — Adds major unsupported functionality or constraints.</li>
+                  <li><strong>1</strong> — Adds substantial unsupported behavior.</li>
+                  <li><strong>2</strong> — Adds a material but limited unsupported detail.</li>
+                  <li><strong>3</strong> — Adds only a minor plausible implication.</li>
+                  <li><strong>4</strong> — Adds no unsupported details.</li>
+                </ol>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <button id="start-button" class="button primary start-button" type="submit">Start annotation</button>
+        <p id="setup-message" class="message" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="annotation-view" class="annotation-view" hidden aria-labelledby="annotation-title">
+      <div class="toolbar">
+        <div class="progress-block">
+          <div class="progress-text" aria-live="polite">
+            <span id="page-progress">Pair 1 of 120</span>
+            <span id="completion-progress">Completed 0 of 120</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="completion-bar" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button id="export-button" class="button primary" type="button">Export CSV</button>
+          <button id="reset-button" class="button secondary" type="button">Reset session</button>
+        </div>
+      </div>
+
+      <h2 id="annotation-title" class="visually-hidden">Annotate requirement pair</h2>
+
+      <section class="pair-meta" aria-label="Issue context">
+        <div>
+          <span class="meta-label">Repository</span>
+          <span id="repository" class="meta-value"></span>
+        </div>
+        <div>
+          <span class="meta-label">Issue title</span>
+          <span id="issue-title" class="meta-value"></span>
+        </div>
+      </section>
+
+      <div class="requirements-grid">
+        <section class="requirement-panel" aria-labelledby="requirement-a-heading">
+          <h3 id="requirement-a-heading">Requirement A</h3>
+          <div id="requirement-a" class="requirement-text" tabindex="0"></div>
+          <div id="ratings-a" class="ratings"></div>
+        </section>
+
+        <section class="requirement-panel" aria-labelledby="requirement-b-heading">
+          <h3 id="requirement-b-heading">Requirement B</h3>
+          <div id="requirement-b" class="requirement-text" tabindex="0"></div>
+          <div id="ratings-b" class="ratings"></div>
+        </section>
+      </div>
+
+      <details class="rating-guide compact">
+        <summary>Rating guide</summary>
+        <p>
+          <strong>Functional Fidelity:</strong> 0 contradicts or misses; 1 minor fragment;
+          2 main request with a material gap; 3 faithful with minor imprecision; 4 faithfully preserves the central request.
+        </p>
+        <p>
+          <strong>Lack of Invented Details:</strong> 0 major unsupported additions; 1 substantial unsupported behavior;
+          2 material but limited unsupported detail; 3 minor plausible implication; 4 no unsupported details.
+        </p>
+      </details>
+
+      <nav class="pager" aria-label="Pair navigation">
+        <button id="prev-button" class="button secondary" type="button">Previous</button>
+        <button id="next-button" class="button primary" type="button">Next</button>
+      </nav>
+      <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>All processing happens locally in your browser. No data is uploaded.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

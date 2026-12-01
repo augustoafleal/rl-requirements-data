@@ -6,7 +6,7 @@ A browser-based application for rating pairs of software requirements on functio
 
 1. Open the application and upload the supplied pairs CSV.
 2. Evaluate each requirement using integer ratings from 0 to 4.
-3. Export the results CSV when ready; partial annotations are included.
+3. Export the results CSV when ready. Partial annotations are included.
 
 ## Run locally
 

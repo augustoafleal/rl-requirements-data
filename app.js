@@ -33,11 +33,11 @@
       label: "Functional Fidelity",
       help: "Match to the requested functionality in the issue title.",
       titles: [
-        "0 — contradicts or misses the requested functionality",
-        "1 — captures only a minor fragment",
-        "2 — captures the main request with a material gap",
-        "3 — faithful, with minor imprecision",
-        "4 — faithfully preserves the central request",
+        "0 - contradicts or misses the requested functionality",
+        "1 - captures only a minor fragment",
+        "2 - captures the main request with a material gap",
+        "3 - faithful, with minor imprecision",
+        "4 - faithfully preserves the central request",
       ],
     },
     {
@@ -45,11 +45,11 @@
       label: "Lack of Invented Details",
       help: "Absence of unsupported functionality, constraints, entities or behavior.",
       titles: [
-        "0 — adds major unsupported functionality or constraints",
-        "1 — adds substantial unsupported behavior",
-        "2 — adds a material but limited unsupported detail",
-        "3 — adds only a minor plausible implication",
-        "4 — adds no unsupported details",
+        "0 - adds major unsupported functionality or constraints",
+        "1 - adds substantial unsupported behavior",
+        "2 - adds a material but limited unsupported detail",
+        "3 - adds only a minor plausible implication",
+        "4 - adds no unsupported details",
       ],
     },
   ];
@@ -547,7 +547,7 @@
       loadedAt: new Date().toISOString(),
     };
     if (!storageSet(DATASET_KEY, JSON.stringify(payload))) {
-      setStatus("Local storage is unavailable or full; progress may not survive a reload.", 6000);
+      setStatus("Local storage is unavailable or full. Progress may not survive a reload.", 6000);
     }
   }
 
@@ -564,7 +564,7 @@
       updatedAt: new Date().toISOString(),
     };
     if (!storageSet(PROGRESS_KEY, JSON.stringify(payload))) {
-      setStatus("Local storage is unavailable or full; progress may not survive a reload.", 6000);
+      setStatus("Local storage is unavailable or full. Progress may not survive a reload.", 6000);
     }
   }
 
@@ -892,7 +892,7 @@
             result.importedCount +
             " annotation(s) exported by " +
             result.annotatorIds.join(", ") +
-            '; this session will export as "' +
+            '. This session will export as "' +
             annotatorId +
             '".';
         }
